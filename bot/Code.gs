@@ -1,9 +1,10 @@
 /**
- * Telegram-бот: сохраняет присланные email на лист «Задача 2» этой таблицы.
+ * Telegram-бот: сохраняет присланные email на лист «Задача 2» Google Таблицы.
  *
  * Свойства скрипта (Настройки проекта → Свойства скрипта):
  *   TOKEN       токен от @BotFather
  *   WEBAPP_URL  адрес веб-приложения, заканчивается на /exec
+ *   SHEET_ID    id таблицы; не нужен, если скрипт создан из самой таблицы
  */
 const SHEET_NAME = 'Задача 2';
 const EMAIL_RE = /[\p{L}\p{N}][\p{L}\p{N}._%+\-]*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}\-]*[\p{L}\p{N}])?\.)+[\p{L}]{2,}/gu;
@@ -16,7 +17,8 @@ function setup() {
     throw new Error('Заполните свойства TOKEN и WEBAPP_URL (адрес должен заканчиваться на /exec)');
   }
   const secret = Utilities.getUuid();
-  props.setProperties({ SECRET: secret, SHEET_ID: SpreadsheetApp.getActiveSpreadsheet().getId() });
+  const sheetId = props.getProperty('SHEET_ID') || SpreadsheetApp.getActiveSpreadsheet().getId();
+  props.setProperties({ SECRET: secret, SHEET_ID: sheetId });
   getSheet_();
   const res = telegram_('setWebhook', {
     url: url + '?key=' + secret,
